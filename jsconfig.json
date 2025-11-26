@@ -1,7 +1,10 @@
 {
-  "compilerOptions": {
-    "paths": {
-      "@/*": ["./src/*"]
+    "compilerOptions": {
+        "paths": {
+            "@/*": ["./src/*"],
+            "@/screens/*": ["./src/app/*"],
+            "@/components/*": ["./src/components/*"],
+            "@/data/*": ["./src/data/*"]
+        }
     }
-  }
 }
