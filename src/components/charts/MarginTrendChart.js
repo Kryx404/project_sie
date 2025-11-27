@@ -10,11 +10,20 @@ import {
 } from "recharts";
 import ChartCard from "@/components/ChartCard";
 
-export default function MarginTrendChart({ data }) {
+export default function MarginTrendChart({ data, onPeriodClick }) {
+    const handleClick = (data) => {
+        if (onPeriodClick && data && data.activePayload && data.activePayload[0]) {
+            const yearMonth = data.activePayload[0].payload.yearMonth;
+            if (yearMonth) {
+                onPeriodClick(yearMonth);
+            }
+        }
+    };
+
     return (
-        <ChartCard title="Margin % per Territory (Trend)">
+        <ChartCard title="Margin % Trend (6 Months)">
             <ResponsiveContainer width="100%" height={300}>
-                <LineChart data={data}>
+                <LineChart data={data} onClick={handleClick}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="month" style={{ fontSize: "12px" }} />
                     <YAxis style={{ fontSize: "12px" }} />
@@ -22,27 +31,19 @@ export default function MarginTrendChart({ data }) {
                     <Legend />
                     <Line
                         type="monotone"
-                        dataKey="Eastern"
+                        dataKey="margin"
                         stroke="hsl(var(--primary))"
                         strokeWidth={2}
+                        name="Margin %"
+                        cursor="pointer"
                     />
                     <Line
                         type="monotone"
-                        dataKey="Western"
+                        dataKey="revenue"
                         stroke="hsl(var(--chart-2))"
                         strokeWidth={2}
-                    />
-                    <Line
-                        type="monotone"
-                        dataKey="Northern"
-                        stroke="hsl(var(--chart-1))"
-                        strokeWidth={2}
-                    />
-                    <Line
-                        type="monotone"
-                        dataKey="Southern"
-                        stroke="hsl(var(--destructive))"
-                        strokeWidth={2}
+                        name="Revenue (M)"
+                        cursor="pointer"
                     />
                 </LineChart>
             </ResponsiveContainer>

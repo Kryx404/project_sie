@@ -20,11 +20,18 @@ import {
 } from "@/components/ui/table";
 import ChartCard from "@/components/ChartCard";
 
-export default function SubcategoryCancellationChart({ data }) {
+export default function SubcategoryCancellationChart({ data, onTypeClick }) {
     const [selectedSubcategory, setSelectedSubcategory] = useState(null);
 
+    const handleBarClick = (data) => {
+        setSelectedSubcategory(data);
+        if (onTypeClick && data.category) {
+            onTypeClick(data.category);
+        }
+    };
+
     return (
-        <ChartCard title="Subcategory % Cancelled">
+        <ChartCard title="Property Type Distribution">
             <ResponsiveContainer width="100%" height={200}>
                 <BarChart data={data}>
                     <CartesianGrid strokeDasharray="3 3" />
@@ -38,9 +45,9 @@ export default function SubcategoryCancellationChart({ data }) {
                     <YAxis style={{ fontSize: "12px" }} />
                     <Tooltip />
                     <Bar
-                        dataKey="cancelRate"
-                        fill="hsl(var(--destructive))"
-                        onClick={(data) => setSelectedSubcategory(data)}
+                        dataKey="count"
+                        fill="hsl(var(--primary))"
+                        onClick={handleBarClick}
                         cursor="pointer"
                     />
                 </BarChart>
@@ -48,21 +55,25 @@ export default function SubcategoryCancellationChart({ data }) {
 
             <div className="mt-4">
                 <h3 className="text-sm font-semibold text-foreground mb-2">
-                    Lost Revenue by Category
+                    Properties by Type
                 </h3>
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Category</TableHead>
-                            <TableHead>Lost Revenue</TableHead>
+                            <TableHead>Type</TableHead>
+                            <TableHead>Count</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {data.map((item, idx) => (
-                            <TableRow key={idx}>
-                                <TableCell>{item.category}</TableCell>
-                                <TableCell className="text-destructive font-semibold">
-                                    ${(item.lostRevenue / 1000).toFixed(0)}K
+                            <TableRow 
+                                key={idx}
+                                onClick={() => onTypeClick && onTypeClick(item.category)}
+                                className={onTypeClick ? "cursor-pointer hover:bg-muted/50" : ""}
+                            >
+                                <TableCell className="font-medium">{item.category.toUpperCase()}</TableCell>
+                                <TableCell className="font-semibold text-primary">
+                                    {item.count?.toLocaleString() || 0}
                                 </TableCell>
                             </TableRow>
                         ))}

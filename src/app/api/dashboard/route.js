@@ -4,9 +4,18 @@ const salesService = require('@/lib/salesService');
 
 /**
  * API endpoint untuk mendapatkan semua data dashboard sekaligus
+ * Support filter: time, region, propertyType
  */
 export async function GET(request) {
     try {
+        // Extract filter parameters from URL
+        const { searchParams } = new URL(request.url);
+        const filters = {
+            time: searchParams.get('time') || 'All',
+            region: searchParams.get('region') || 'All',
+            propertyType: searchParams.get('propertyType') || 'All'
+        };
+
         // Fetch semua data secara parallel untuk performa lebih baik
         const [
             kpiStats,
@@ -16,12 +25,12 @@ export async function GET(request) {
             sellerPerformance,
             regionStats
         ] = await Promise.all([
-            salesService.getKPIStats(),
-            salesService.getMarginTrend(),
-            salesService.getPropertyTypeStats(),
-            salesService.getTopSuburbs(20),
-            salesService.getSellerPerformance(),
-            salesService.getRegionStats()
+            salesService.getKPIStats(filters),
+            salesService.getMarginTrend(filters),
+            salesService.getPropertyTypeStats(filters),
+            salesService.getTopSuburbs(20, filters),
+            salesService.getSellerPerformance(filters),
+            salesService.getRegionStats(filters)
         ]);
 
         // Transform data untuk format dashboard
@@ -35,7 +44,6 @@ export async function GET(request) {
                 deals: suburb.deals
             })),
             categoryConcentration: transformRegionStats(regionStats),
-            discountEffectiveness: transformSellerEffectiveness(sellerPerformance),
             salespersonTable: transformSellerTable(sellerPerformance)
         };
 
@@ -96,17 +104,27 @@ function transformKPIStats(stats) {
 }
 
 function transformMarginTrend(data) {
-    return data.map(item => ({
-        month: item.month,
-        margin: parseFloat(((item.avgPrice / item.revenue) * 100).toFixed(1)),
-        revenue: parseFloat((item.revenue / 1000000).toFixed(1))
-    }));
+    return data.map(item => {
+        const revenue = item.revenue || 0;
+        const avgPrice = item.avgPrice || 0;
+        const count = item.count || 0;
+        
+        // Calculate margin as percentage (avgPrice relative to total revenue per property)
+        const margin = count > 0 ? parseFloat(((avgPrice / (revenue / count)) * 100).toFixed(1)) : 0;
+        
+        return {
+            month: item.month,
+            yearMonth: item.yearMonth,
+            margin: margin,
+            revenue: parseFloat((revenue / 1000000).toFixed(1))
+        };
+    });
 }
 
 function transformPropertyTypes(data) {
     return data.map(item => ({
         category: item.category,
-        cancellationRate: parseFloat((Math.random() * 15).toFixed(1)), // TODO: Add real cancellation data
+        cancellationRate: 0, // No cancellation data in database
         count: item.count
     }));
 }
@@ -121,23 +139,16 @@ function transformRegionStats(data) {
     }));
 }
 
-function transformSellerEffectiveness(data) {
-    return data.slice(0, 10).map(seller => ({
-        salesperson: seller.name,
-        discount: parseFloat((Math.random() * 15).toFixed(1)), // TODO: Add real discount data
-        margin: parseFloat(((seller.avgPrice / seller.revenue) * 100).toFixed(1)),
-        revenue: parseFloat((seller.revenue / 1000000).toFixed(1))
-    }));
-}
+
 
 function transformSellerTable(data) {
-    return data.slice(0, 8).map((seller, index) => ({
+    return data.slice(0, 10).map((seller, index) => ({
         id: index + 1,
         name: seller.name,
         revenue: parseFloat((seller.revenue / 1000000).toFixed(1)),
-        margin: parseFloat(((seller.avgPrice / seller.revenue) * 100).toFixed(1)),
         deals: seller.deals,
-        avgDiscount: parseFloat((Math.random() * 15).toFixed(1)), // TODO: Add real discount data
-        conversionRate: parseFloat((20 + Math.random() * 20).toFixed(1)) // TODO: Add real conversion data
+        avgPrice: parseFloat((seller.avgPrice / 1000000).toFixed(2)),
+        minPrice: parseFloat((seller.minPrice / 1000000).toFixed(2)),
+        maxPrice: parseFloat((seller.maxPrice / 1000000).toFixed(2))
     }));
 }

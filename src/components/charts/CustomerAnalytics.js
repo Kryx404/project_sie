@@ -11,13 +11,21 @@ const COLORS = [
 export default function CustomerAnalytics({
     categoryConcentration,
     topCustomers,
+    onSuburbClick,
+    onRegionClick,
 }) {
+    const handlePieClick = (data) => {
+        if (onRegionClick && data && data.name) {
+            onRegionClick(data.name);
+        }
+    };
+
     return (
         <ChartCard title="Customer Analytics">
             {/* Category Concentration Pie */}
             <div className="mb-4">
                 <h3 className="text-sm font-semibold text-foreground mb-2">
-                    Category Concentration
+                    Region Distribution
                 </h3>
                 <ResponsiveContainer width="100%" height={180}>
                     <PieChart>
@@ -26,16 +34,18 @@ export default function CustomerAnalytics({
                             cx="50%"
                             cy="50%"
                             labelLine={false}
-                            label={({ category, value }) =>
-                                `${category}: ${value}%`
+                            label={({ name, value }) =>
+                                `${name}: ${value}%`
                             }
                             outerRadius={70}
                             fill="#8884d8"
-                            dataKey="value">
+                            dataKey="value"
+                            onClick={handlePieClick}
+                            cursor="pointer">
                             {categoryConcentration.map((entry, index) => (
                                 <Cell
                                     key={`cell-${index}`}
-                                    fill={COLORS[index % COLORS.length]}
+                                    fill={entry.color || COLORS[index % COLORS.length]}
                                 />
                             ))}
                         </Pie>
@@ -44,26 +54,29 @@ export default function CustomerAnalytics({
                 </ResponsiveContainer>
             </div>
 
-            {/* Top 20 Customers */}
+            {/* Top Suburbs */}
             <div className="mt-4">
                 <h3 className="text-sm font-semibold text-foreground mb-2">
-                    Top 5 Customers (AOQ)
+                    Top 5 Suburbs
                 </h3>
                 <div className="space-y-2">
                     {topCustomers.slice(0, 5).map((customer, idx) => (
                         <div
                             key={idx}
-                            className="flex justify-between items-center p-2 bg-muted rounded">
+                            onClick={() => onSuburbClick && onSuburbClick(customer.name)}
+                            className={`flex justify-between items-center p-2 bg-muted rounded ${
+                                onSuburbClick ? 'cursor-pointer hover:bg-muted/70 transition-colors' : ''
+                            }`}>
                             <div>
                                 <p className="font-medium text-sm text-foreground">
                                     {customer.name}
                                 </p>
                                 <p className="text-xs text-muted-foreground">
-                                    {customer.region}
+                                    {customer.deals} deals
                                 </p>
                             </div>
                             <p className="font-semibold text-primary">
-                                ${(customer.aoq / 1000000).toFixed(2)}M
+                                Rp {customer.value}M
                             </p>
                         </div>
                     ))}

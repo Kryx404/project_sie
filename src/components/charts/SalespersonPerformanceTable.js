@@ -8,7 +8,6 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import ChartCard from "@/components/ChartCard";
 
 export default function SalespersonPerformanceTable({
@@ -17,37 +16,39 @@ export default function SalespersonPerformanceTable({
     onSalespersonSelect,
 }) {
     return (
-        <ChartCard title="Salesperson Performance">
+        <ChartCard title="Seller Performance">
             <Table>
                 <TableHeader>
                     <TableRow>
                         <TableHead>Name</TableHead>
-                        <TableHead>Orders</TableHead>
+                        <TableHead>Deals</TableHead>
                         <TableHead>Revenue</TableHead>
-                        <TableHead>Avg Disc%</TableHead>
-                        <TableHead>Region</TableHead>
+                        <TableHead>Avg Price</TableHead>
+                        <TableHead>Price Range</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {data.map((person, idx) => (
                         <TableRow
                             key={idx}
-                            className={`cursor-pointer ${
+                            className={`cursor-pointer hover:bg-muted/50 transition-colors ${
                                 selectedSalesperson === person.name
                                     ? "bg-primary/10"
                                     : ""
                             }`}
-                            onClick={() => onSalespersonSelect(person.name)}>
+                            onClick={() => onSalespersonSelect && onSalespersonSelect(person.name)}>
                             <TableCell className="font-medium">
                                 {person.name}
                             </TableCell>
-                            <TableCell>{person.orders}</TableCell>
+                            <TableCell>{person.deals}</TableCell>
                             <TableCell className="text-chart-2 font-semibold">
-                                ${(person.revenue / 1000000).toFixed(2)}M
+                                Rp {person.revenue}M
                             </TableCell>
-                            <TableCell>{person.avgDiscount}%</TableCell>
                             <TableCell>
-                                <Badge variant="outline">{person.region}</Badge>
+                                Rp {person.avgPrice}M
+                            </TableCell>
+                            <TableCell className="text-xs text-muted-foreground">
+                                Rp {person.minPrice}M - Rp {person.maxPrice}M
                             </TableCell>
                         </TableRow>
                     ))}
@@ -57,7 +58,7 @@ export default function SalespersonPerformanceTable({
                 <div className="mt-4 p-3 bg-primary/10 rounded-lg border border-primary/20">
                     <p className="text-sm text-primary">
                         <strong>Selected:</strong> {selectedSalesperson} - Click
-                        to see detailed orders
+                        to see detailed transactions
                     </p>
                 </div>
             )}
