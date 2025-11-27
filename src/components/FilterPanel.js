@@ -1,26 +1,17 @@
 "use client";
 
-import { useState } from "react";
 import { Calendar, MapPin, Home } from "lucide-react";
 import { SelectNative } from "@/components/ui/select-native";
 import { Label } from "@/components/ui/label";
 
-export default function FilterPanel({ onFilterChange }) {
-    const [timeWindow, setTimeWindow] = useState("All");
-    const [region, setRegion] = useState("All");
-    const [propertyType, setPropertyType] = useState("All");
-
+export default function FilterPanel({ filters, onFilterChange }) {
     const handleFilterChange = (type, value) => {
-        if (type === "time") setTimeWindow(value);
-        if (type === "region") setRegion(value);
-        if (type === "propertyType") setPropertyType(value);
-
-        onFilterChange?.({
-            time: timeWindow,
-            region,
-            propertyType,
-            [type]: value,
-        });
+        const newFilters = {
+            ...filters,
+            [type]: value
+        };
+        
+        onFilterChange?.(newFilters);
     };
 
     return (
@@ -33,7 +24,7 @@ export default function FilterPanel({ onFilterChange }) {
                         Time Period
                     </Label>
                     <SelectNative
-                        value={timeWindow}
+                        value={filters?.time || 'All'}
                         onChange={(e) =>
                             handleFilterChange("time", e.target.value)
                         }>
@@ -52,7 +43,7 @@ export default function FilterPanel({ onFilterChange }) {
                         Region
                     </Label>
                     <SelectNative
-                        value={region}
+                        value={filters?.region || 'All'}
                         onChange={(e) =>
                             handleFilterChange("region", e.target.value)
                         }>
@@ -75,7 +66,7 @@ export default function FilterPanel({ onFilterChange }) {
                         Property Type
                     </Label>
                     <SelectNative
-                        value={propertyType}
+                        value={filters?.propertyType || 'All'}
                         onChange={(e) =>
                             handleFilterChange("propertyType", e.target.value)
                         }>

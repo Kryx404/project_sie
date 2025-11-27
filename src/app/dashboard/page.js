@@ -131,7 +131,7 @@ export default function ExecutiveDashboard() {
 
             <main className="container mx-auto px-4 py-8">
                 {/* Filter Panel */}
-                <FilterPanel onFilterChange={handleFilterChange} />
+                <FilterPanel filters={filters} onFilterChange={handleFilterChange} />
 
                 {/* Main Content Grid */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
